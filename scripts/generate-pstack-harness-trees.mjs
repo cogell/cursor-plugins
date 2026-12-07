@@ -187,7 +187,8 @@ function bundleIntoSkills(files, adapter) {
           files.set(`${folder}/${BUNDLED_ADAPTER}`, files.get(adapter));
           return `[${label}](${posix.relative(posix.dirname(path), `${folder}/${BUNDLED_ADAPTER}`)})`;
         }
-        const sibling = resolved.match(/^skills\/([^/]+)/)?.[1];
+        const [, sibling, inner] = resolved.match(/^skills\/([^/]+)(?:\/(.+))?/) ?? [];
+        if (sibling && inner && inner !== "SKILL.md") return `${label} (\`${inner}\` in the \`${sibling}\` skill)`;
         if (sibling) return label.includes(sibling) ? label : `${label} (the \`${sibling}\` skill)`;
         const kind = existsSync(join(PSTACK, resolved)) && statSync(join(PSTACK, resolved)).isDirectory() ? "tree" : "blob";
         return `[${label}](${GITHUB}/${kind}/main/pstack/${resolved}${href.slice(href.search(/[#?]|$/))})`;
